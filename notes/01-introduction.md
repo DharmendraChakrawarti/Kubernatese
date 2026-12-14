@@ -1,247 +1,571 @@
 # Module 01: Introduction to Kubernetes & Container Orchestration
 
-> **Level:** 🟢 Beginner  
-> **Objective:** Understand what Kubernetes is, why it exists, and the problems it solves.
+## 1. What is Kubernetes?
+
+**Kubernetes (K8s)** is an open-source container orchestration platform.
+
+In simple words, Kubernetes helps us manage multiple containers automatically.
+
+It can:
+- Deploy applications.
+- Start and stop containers.
+- Restart failed containers.
+- Increase or decrease application replicas.
+- Distribute traffic between application instances.
+- Manage application configuration.
+- Manage persistent storage.
+
+### What is Container Orchestration?
+
+First, understand two things:
+
+**Container:** A container packages an application along with its dependencies so that it can run consistently in different environments.
+
+Example: Docker containers.
+
+**Orchestration:** Managing multiple containers automatically.
+
+Imagine you have 100 containers running on 10 servers. Managing all of them manually would be difficult.
+
+Kubernetes automates this management.
+
+### History of Kubernetes
+
+- Originally developed by Google.
+- Inspired by Google's internal system called Borg.
+- Donated to the Cloud Native Computing Foundation (CNCF) in 2014.
+- Written in Go (Golang).
+- Commonly abbreviated as K8s.
+
+Why K8s?
+
+K + 8 letters + s = Kubernetes.
+
+Official website: https://kubernetes.io
 
 ---
 
-## 1.1 What is Kubernetes?
+## 2. Why Do We Need Kubernetes?
 
-**Kubernetes** (often abbreviated as **K8s**) is an open-source **container orchestration platform** that automates the deployment, scaling, and management of containerized applications.
+Let's understand how application deployment evolved.
 
-- **Origin:** Developed by Google, based on their internal system called **Borg**
-- **Donated to:** Cloud Native Computing Foundation (CNCF) in 2014
-- **Written in:** Go (Golang)
-- **Current Status:** The de-facto standard for container orchestration
+### 2.1 Traditional Deployment (Physical Servers)
 
-### Key Facts
+Earlier, applications were deployed directly on physical servers.
 
-| Attribute | Detail |
-|-----------|--------|
-| Full Name | Kubernetes (Greek for "helmsman" or "pilot") |
-| Abbreviation | K8s (K + 8 letters + s) |
-| First Release | June 7, 2014 |
-| License | Apache License 2.0 |
-| Official Website | https://kubernetes.io |
-| GitHub | https://github.com/kubernetes/kubernetes |
+Example:
 
----
+You have one physical server running three applications:
+- Application A
+- Application B
+- Application C
 
-## 1.2 Why Do We Need Kubernetes?
+**Problems:**
+- Applications could have dependency conflicts.
+- Server resources were not used efficiently.
+- Scaling required additional physical hardware.
+- Application isolation was difficult.
 
-### The Evolution of Application Deployment
+### 2.2 Virtual Machine Deployment
 
-```
-Traditional Era    →    Virtual Machine Era    →    Container Era
-(Bare Metal)            (Hypervisors)               (Docker/K8s)
-```
+To solve some of these problems, virtualization was introduced.
 
-#### 1. Traditional Deployment (Pre-2000s)
-- Applications ran directly on physical servers
-- **Problems:** No resource boundaries, dependency conflicts, poor utilization, expensive scaling
+A hypervisor allows multiple Virtual Machines (VMs) to run on one physical server.
 
-#### 2. Virtualized Deployment (2000s–2010s)
-- VMs provided isolation via hypervisors (VMware, Hyper-V)
-- **Problems:** Heavy resource overhead, slow boot times, OS licensing costs
+Example:
 
-#### 3. Container Deployment (2013–Present)
-- Lightweight, share host OS kernel, fast startup
-- **Problems at scale:** How to manage 100s or 1000s of containers?
+One physical server:
+- VM 1 → Application A
+- VM 2 → Application B
+- VM 3 → Application C
 
-### The Container Orchestration Problem
+Each VM has its own operating system.
 
-When you run containers in production, you need answers to:
+**Problems:**
+- VMs consume more resources.
+- They require more storage and memory.
+- Startup takes longer compared with containers.
 
-| Challenge | What K8s Does |
-|-----------|---------------|
-| How to deploy across multiple nodes? | **Scheduling** — places containers on appropriate nodes |
-| What if a container crashes? | **Self-healing** — restarts failed containers automatically |
-| How to scale up during traffic spikes? | **Auto-scaling** — HPA, VPA, Cluster Autoscaler |
-| How do containers communicate? | **Service Discovery** — built-in DNS and load balancing |
-| How to do zero-downtime deployments? | **Rolling Updates** — gradual rollout with rollback capability |
-| How to manage configuration? | **ConfigMaps & Secrets** — externalized config management |
-| How to manage persistent data? | **Persistent Volumes** — abstracted storage layer |
+### 2.3 Container Deployment
 
----
+Docker introduced a popular way to package applications into lightweight containers.
 
-## 1.3 Kubernetes vs Other Orchestrators
+Example:
 
-| Feature | Kubernetes | Docker Swarm | Apache Mesos | Nomad |
-|---------|-----------|-------------|-------------|-------|
-| Complexity | High | Low | Very High | Medium |
-| Scalability | 5,000+ nodes | ~1,000 nodes | 10,000+ nodes | 10,000+ nodes |
-| Auto-scaling | ✅ Built-in | ❌ Manual | ⚠️ Framework-dependent | ✅ Built-in |
-| Self-healing | ✅ Yes | ✅ Limited | ✅ Yes | ✅ Yes |
-| Service Discovery | ✅ Built-in DNS | ✅ Built-in | ⚠️ Requires setup | ✅ Consul |
-| Load Balancing | ✅ Yes | ✅ Yes | ⚠️ External | ✅ Yes |
-| Community | 🏆 Largest | Declining | Declining | Growing |
-| Learning Curve | Steep | Gentle | Very Steep | Moderate |
-| Production Adoption | 🏆 Industry Standard | Legacy use | Niche | Growing |
+One physical server:
+- Container 1 → Application A
+- Container 2 → Application B
+- Container 3 → Application C
 
-> **Verdict:** Kubernetes won the orchestration war. It's the industry standard.
+Containers share the host operating system kernel but keep applications isolated.
+
+**Advantages:**
+- Lightweight.
+- Faster startup.
+- Portable.
+- Better resource utilization.
+- Easy to deploy.
+
+However, a new problem appeared.
+
+**How do we manage hundreds or thousands of containers?**
+
+This is where Kubernetes comes in.
 
 ---
 
-## 1.4 Kubernetes Key Concepts — Overview
+## 3. Problems Kubernetes Solves
 
-### Core Terminology
+Imagine your company has an application running inside 100 containers.
 
-| Term | Definition |
-|------|-----------|
-| **Cluster** | A set of nodes (machines) running Kubernetes |
-| **Node** | A single machine (physical or virtual) in the cluster |
-| **Pod** | The smallest deployable unit; wraps one or more containers |
-| **Service** | A stable network endpoint to access Pods |
-| **Deployment** | Manages ReplicaSets and provides declarative updates |
-| **Namespace** | Virtual cluster within a cluster for isolation |
-| **ConfigMap** | Stores non-sensitive configuration data |
-| **Secret** | Stores sensitive data (passwords, tokens) |
-| **Volume** | Persistent storage attached to Pods |
-| **Ingress** | Manages external HTTP/HTTPS access to Services |
+You need to manage the following situations:
 
-### The Declarative Model
+| Problem | Kubernetes Solution |
+|---|---|
+| Container crashes | Self-healing |
+| Application needs more instances | Scaling |
+| Traffic increases | Load balancing |
+| Containers need to communicate | Service Discovery |
+| Application needs an update | Rolling Updates |
+| Application configuration changes | ConfigMaps |
+| Passwords and tokens need management | Secrets |
+| Application needs persistent data | Persistent Volumes |
+| Containers need to run on different servers | Scheduling |
 
-Kubernetes uses a **declarative** approach — you tell it **what you want**, not **how to do it**.
+### 3.1 Self-Healing
+
+Suppose your application has three running Pods.
+
+If one Pod crashes, Kubernetes detects the problem and attempts to create a replacement to maintain the desired replica count.
+
+### 3.2 Scaling
+
+Suppose your application normally needs three replicas.
+
+During high traffic, you may need ten replicas.
+
+Kubernetes supports scaling manually or automatically using mechanisms such as Horizontal Pod Autoscaler (HPA).
+
+### 3.3 Load Balancing
+
+Suppose you have three application Pods.
+
+Kubernetes Service provides a stable network endpoint and distributes traffic among eligible Pods.
+
+### 3.4 Rolling Updates
+
+Suppose your application is running version 1.
+
+You want to deploy version 2.
+
+Kubernetes can gradually replace old application Pods with new ones instead of replacing everything simultaneously.
+
+### 3.5 Rollback
+
+Suppose version 2 has a problem.
+
+Kubernetes Deployment supports rolling back to an earlier revision.
+
+---
+
+## 4. Kubernetes vs Other Container Orchestrators
+
+Container orchestration tools help manage containerized applications.
+
+Some examples are:
+
+- Kubernetes
+- Docker Swarm
+- HashiCorp Nomad
+- Apache Mesos
+
+| Feature | Kubernetes | Docker Swarm |
+|---|---|---|
+| Complexity | High | Low |
+| Learning curve | Steeper | Easier |
+| Scaling | Manual and automatic options | Primarily manual |
+| Self-healing | Yes | Yes |
+| Service discovery | Built-in DNS | Built-in |
+| Community | Large ecosystem | Smaller ecosystem |
+| Enterprise adoption | Very widely used | More limited |
+
+**Important:** Kubernetes is widely adopted for managing containerized applications in production environments.
+
+---
+
+## 5. Important Kubernetes Terminology
+
+Before learning Kubernetes architecture, understand these terms.
+
+| Term | Simple Explanation |
+|---|---|
+| Cluster | A group of machines running Kubernetes |
+| Node | A machine inside a Kubernetes cluster |
+| Pod | The smallest deployable unit in Kubernetes |
+| Container | Runs the application |
+| Deployment | Manages application Pods and updates |
+| ReplicaSet | Maintains the required number of Pod replicas |
+| Service | Provides a stable network endpoint to access Pods |
+| Namespace | Provides logical separation inside a cluster |
+| ConfigMap | Stores non-sensitive configuration |
+| Secret | Stores sensitive configuration data |
+| Volume | Provides storage to containers |
+| Ingress | Manages external HTTP/HTTPS access to Services |
+
+We will understand each concept in detail in upcoming modules.
+
+---
+
+## 6. How Kubernetes Works: Declarative Approach
+
+Kubernetes follows a **declarative model**.
+
+What does declarative mean?
+
+You tell Kubernetes what you want, and Kubernetes works to achieve that state.
+
+For example:
+
+You want three replicas of an Nginx application.
+
+Instead of manually starting three containers, you create a YAML file describing your desired configuration.
+
+### Example: Kubernetes Deployment YAML
 
 ```yaml
-# You declare: "I want 3 replicas of my nginx app"
 apiVersion: apps/v1
 kind: Deployment
+
 metadata:
-  name: my-app
+  name: nginx-deployment
+
 spec:
-  replicas: 3          # Desired state
+  replicas: 3
+
   selector:
     matchLabels:
-      app: my-app
+      app: nginx
+
   template:
     metadata:
       labels:
-        app: my-app
+        app: nginx
+
     spec:
       containers:
-      - name: nginx
-        image: nginx:1.25
-        ports:
-        - containerPort: 80
+        - name: nginx
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
 ```
 
-**Kubernetes continuously reconciles** the current state with the desired state:
+### Understanding This YAML
+
+| Field | Meaning |
+|---|---|
+| apiVersion | Kubernetes API version |
+| kind | Type of Kubernetes resource |
+| metadata | Resource information |
+| name | Deployment name |
+| replicas | Number of desired Pods |
+| selector | Identifies which Pods belong to the Deployment |
+| template | Defines how new Pods should be created |
+| containers | Container configuration |
+| image | Container image |
+| containerPort | Port exposed by the container |
+
+### What Happens After Applying This YAML?
+
+Step 1: You create the YAML file.
+
+Step 2: You submit it to the Kubernetes API Server.
+
+Step 3: Kubernetes controllers observe the desired state.
+
+Step 4: The Deployment controller creates a ReplicaSet.
+
+Step 5: The ReplicaSet ensures that three Pods are created.
+
+Step 6: The Scheduler selects suitable Nodes for the Pods.
+
+Step 7: The Kubelet on each selected Node works with the container runtime to start the containers.
+
+### Simple Flow
+
+```text
+User creates YAML
+       |
+       v
+kubectl apply -f deployment.yaml
+       |
+       v
+Kubernetes API Server
+       |
+       v
+Deployment Controller
+       |
+       v
+ReplicaSet
+       |
+       v
+Scheduler selects Nodes
+       |
+       v
+Kubelet
+       |
+       v
+Container Runtime
+       |
+       v
+3 Nginx Pods Running
 ```
-Desired State (YAML) → API Server → Controller → Current State
-         ↑                                            |
-         └────────── Reconciliation Loop ─────────────┘
-```
+
+### What Is Desired State and Current State?
+
+**Desired State:** What you want Kubernetes to maintain.
+
+Example: Three application Pods.
+
+**Current State:** What is actually running in the cluster.
+
+Example: Only two application Pods are running.
+
+Kubernetes continuously works to reconcile the current state with the desired state.
+
+If one Pod fails, Kubernetes attempts to create another Pod to maintain the desired count.
+
+This process is called the **Reconciliation Loop**.
 
 ---
 
-## 1.5 Kubernetes Distributions & Managed Services
+## 7. Kubernetes Distributions and Managed Services
 
-### Managed Kubernetes (Cloud)
+Kubernetes can run on cloud platforms, physical servers, and local development environments.
 
-| Provider | Service | Notes |
-|----------|---------|-------|
-| AWS | **EKS** (Elastic Kubernetes Service) | Most popular in enterprise |
-| Google Cloud | **GKE** (Google Kubernetes Engine) | Best native K8s experience |
-| Azure | **AKS** (Azure Kubernetes Service) | Free control plane |
-| DigitalOcean | **DOKS** | Budget-friendly |
-| Oracle | **OKE** | Free tier available |
-| IBM | **IKS** | Enterprise-focused |
+### 7.1 Managed Kubernetes Services
 
-### Self-Managed Kubernetes
+Cloud providers manage important parts of Kubernetes infrastructure for you.
 
-| Tool | Use Case |
-|------|----------|
-| **kubeadm** | Official cluster bootstrapping tool |
-| **k3s** | Lightweight K8s for edge/IoT |
-| **k0s** | Zero-friction Kubernetes |
-| **MicroK8s** | Canonical's minimal K8s |
-| **RKE2** | Rancher's hardened K8s |
-| **OpenShift** | Red Hat's enterprise K8s platform |
+| Cloud Provider | Kubernetes Service |
+|---|---|
+| AWS | EKS (Elastic Kubernetes Service) |
+| Azure | AKS (Azure Kubernetes Service) |
+| Google Cloud | GKE (Google Kubernetes Engine) |
+| DigitalOcean | DOKS |
+| Oracle Cloud | OKE |
 
-### Local Development
+**Example: AWS EKS**
 
-| Tool | Use Case |
-|------|----------|
-| **Minikube** | Single-node cluster for learning |
-| **Kind** | Kubernetes in Docker (for CI/CD testing) |
-| **Docker Desktop** | Built-in K8s for Mac/Windows |
-| **k3d** | k3s in Docker |
+AWS provides a managed Kubernetes control plane.
+
+You can run your application workloads on EC2 worker nodes or AWS Fargate.
+
+### 7.2 Self-Managed Kubernetes
+
+In self-managed Kubernetes, you take responsibility for setting up and maintaining the cluster components.
+
+Popular tools:
+
+| Tool | Purpose |
+|---|---|
+| kubeadm | Bootstraps Kubernetes clusters |
+| K3s | Lightweight Kubernetes distribution |
+| MicroK8s | Lightweight Kubernetes distribution |
+| RKE2 | Kubernetes distribution from SUSE |
+
+### 7.3 Local Kubernetes Environments
+
+These tools help you practice Kubernetes on your laptop.
+
+| Tool | Purpose |
+|---|---|
+| Minikube | Runs a local Kubernetes cluster |
+| Kind | Runs Kubernetes nodes as Docker containers |
+| Docker Desktop | Provides local Kubernetes support |
+| K3d | Runs K3s inside Docker |
+
+**For beginners:** Minikube and Kind are useful options for learning.
 
 ---
 
-## 1.6 Kubernetes API & Resources
+## 8. Kubernetes API and Resources
 
-Everything in Kubernetes is an **API resource**. The API is organized into groups:
+Kubernetes exposes an API through which users and tools communicate with the cluster.
 
-### API Groups
+Almost everything you create in Kubernetes is represented as an API resource.
 
-| Group | Resources | Example |
-|-------|-----------|---------|
-| **Core (v1)** | Pod, Service, ConfigMap, Secret, Namespace, Node, PersistentVolume | `apiVersion: v1` |
-| **apps/v1** | Deployment, ReplicaSet, StatefulSet, DaemonSet | `apiVersion: apps/v1` |
-| **batch/v1** | Job, CronJob | `apiVersion: batch/v1` |
-| **networking.k8s.io/v1** | Ingress, NetworkPolicy | `apiVersion: networking.k8s.io/v1` |
-| **rbac.authorization.k8s.io/v1** | Role, ClusterRole, RoleBinding | `apiVersion: rbac.authorization.k8s.io/v1` |
-| **storage.k8s.io/v1** | StorageClass, CSIDriver | `apiVersion: storage.k8s.io/v1` |
-| **autoscaling/v2** | HorizontalPodAutoscaler | `apiVersion: autoscaling/v2` |
-| **policy/v1** | PodDisruptionBudget | `apiVersion: policy/v1` |
+Examples:
+- Pod
+- Deployment
+- Service
+- ConfigMap
+- Secret
+- Namespace
 
-### Resource YAML Structure (Universal)
+### Common API Groups
 
-Every Kubernetes resource follows this structure:
+| API Group | Resources |
+|---|---|
+| core/v1 | Pod, Service, ConfigMap, Secret, Namespace |
+| apps/v1 | Deployment, ReplicaSet, StatefulSet, DaemonSet |
+| batch/v1 | Job, CronJob |
+| networking.k8s.io/v1 | Ingress, NetworkPolicy |
+| rbac.authorization.k8s.io/v1 | Role, ClusterRole, RoleBinding |
+| storage.k8s.io/v1 | StorageClass, CSIDriver |
+| autoscaling/v2 | HorizontalPodAutoscaler |
+| policy/v1 | PodDisruptionBudget |
+
+### Common Kubernetes YAML Structure
+
+Most Kubernetes resource definitions contain these fields:
 
 ```yaml
-apiVersion: <group/version>   # API group and version
-kind: <ResourceType>           # Type of resource
-metadata:                      # Identification
-  name: <name>                 # Unique name within namespace
-  namespace: <namespace>       # Optional, defaults to "default"
-  labels:                      # Key-value pairs for organization
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: my-pod
+  namespace: default
+
+  labels:
     app: my-app
-  annotations:                 # Non-identifying metadata
-    description: "My application"
-spec:                          # Desired state (varies per resource)
-  ...
-status:                        # Current state (managed by K8s, read-only)
-  ...
+
+spec:
+  containers:
+    - name: nginx
+      image: nginx
+
+status: {}
 ```
+
+Understanding the fields:
+
+- **apiVersion:** Specifies which Kubernetes API version to use.
+- **kind:** Specifies the resource type.
+- **metadata:** Contains resource information such as name, labels, and namespace.
+- **spec:** Describes the desired configuration.
+- **status:** Represents the actual state maintained by Kubernetes.
+
+Note: You generally define `spec` in your YAML. Kubernetes populates and updates `status` automatically.
 
 ---
 
-## 1.7 The Kubernetes Ecosystem (CNCF Landscape)
+## 9. Kubernetes Ecosystem
 
-Kubernetes is the center of a massive ecosystem:
+Kubernetes works with many additional tools to support production DevOps environments.
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    CNCF Ecosystem                        │
-│                                                          │
-│  Container Runtime: containerd, CRI-O                    │
-│  Networking (CNI):  Calico, Cilium, Flannel, Weave       │
-│  Storage (CSI):     Rook-Ceph, Longhorn, OpenEBS         │
-│  Service Mesh:      Istio, Linkerd, Consul Connect       │
-│  Monitoring:        Prometheus, Grafana, Datadog          │
-│  Logging:           Fluentd, Loki, ELK Stack             │
-│  CI/CD:             ArgoCD, Flux, Tekton, Jenkins X       │
-│  Security:          OPA/Gatekeeper, Falco, Trivy          │
-│  Package Mgmt:      Helm, Kustomize                       │
-│  GitOps:            ArgoCD, Flux                          │
-│                                                          │
-└─────────────────────────────────────────────────────────┘
-```
+| Category | Tools | Purpose |
+|---|---|---|
+| Container Runtime | containerd, CRI-O | Runs containers |
+| Container Networking | Calico, Cilium, Flannel | Provides Pod networking |
+| Container Storage | Rook, Longhorn | Provides storage solutions |
+| Monitoring | Prometheus, Grafana | Monitors cluster and applications |
+| Logging | Loki, Fluent Bit, ELK | Collects and manages logs |
+| CI/CD | Jenkins, Tekton | Automates application delivery |
+| GitOps | Argo CD, Flux | Synchronizes applications from Git |
+| Package Management | Helm | Installs and manages Kubernetes applications |
+| Security | Trivy, Falco, OPA | Helps secure container and Kubernetes environments |
+
+### Example: DevOps Workflow
+
+Imagine you have a Java Spring Boot application.
+
+1. Developer pushes code to GitHub.
+2. Jenkins starts the CI/CD pipeline.
+3. Jenkins builds the application.
+4. Docker creates a container image.
+5. The image is pushed to Amazon ECR.
+6. Kubernetes runs the application.
+7. Helm manages Kubernetes application configuration.
+8. Argo CD synchronizes deployment configuration from Git.
+9. Prometheus collects metrics.
+10. Grafana displays monitoring dashboards.
+11. Loki can collect and store application logs.
+
+This is an example of how Kubernetes fits into a modern DevOps ecosystem.
 
 ---
 
-## 1.8 Key Takeaways
+## 10. Important Key Takeaways
 
-1. **Kubernetes is a container orchestrator** — it manages the lifecycle of containers at scale
-2. **Declarative model** — you define desired state, K8s makes it happen
-3. **Self-healing** — automatically restarts, replaces, and reschedules containers
-4. **Portable** — runs on any cloud, on-prem, or hybrid environment
-5. **Extensible** — custom resources (CRDs) let you extend K8s functionality
-6. **Industry standard** — adopted by 96%+ of organizations using containers
+1. Kubernetes is an open-source container orchestration platform.
+2. K8s is the short form of Kubernetes.
+3. Kubernetes automates deployment, scaling, and management of containers.
+4. A Pod is the smallest deployable unit in Kubernetes.
+5. A Node is a machine inside a Kubernetes cluster.
+6. A Cluster is a group of Kubernetes nodes.
+7. Deployment manages application updates and ReplicaSets.
+8. Service provides stable network access to Pods.
+9. Kubernetes follows a declarative approach.
+10. Kubernetes continuously reconciles actual state with desired state.
+11. EKS, AKS, and GKE are managed Kubernetes services.
+12. Prometheus, Grafana, Helm, Jenkins, and Argo CD are commonly used with Kubernetes.
 
 ---
 
-**Next:** [Module 02 — Kubernetes Architecture Deep Dive →](./02-architecture.md)
+## 11. Interview Questions and Answers
+
+### Q1. What is Kubernetes?
+
+Kubernetes is an open-source container orchestration platform used to automate the deployment, scaling, and management of containerized applications.
+
+### Q2. Why do we need Kubernetes?
+
+We need Kubernetes to manage containers at scale. It provides features such as self-healing, scaling, service discovery, load balancing, and rolling updates.
+
+### Q3. What is container orchestration?
+
+Container orchestration is the automated management of containerized applications, including deployment, scaling, networking, and recovery.
+
+### Q4. What is the difference between Docker and Kubernetes?
+
+Docker is commonly used to build and run containers.
+
+Kubernetes is used to orchestrate and manage containerized applications across a cluster of machines.
+
+### Q5. What is a Kubernetes cluster?
+
+A Kubernetes cluster is a collection of machines called Nodes that work together to run containerized applications.
+
+### Q6. What is a Pod?
+
+A Pod is the smallest deployable unit in Kubernetes. It contains one or more closely related containers that share networking and storage resources.
+
+### Q7. What is self-healing in Kubernetes?
+
+Self-healing means Kubernetes detects certain failures and attempts to restore the desired state by restarting containers or replacing failed Pods.
+
+### Q8. What is declarative configuration?
+
+Declarative configuration means specifying the desired state of a resource instead of manually describing every action required to achieve it.
+
+### Q9. What is the difference between EKS and self-managed Kubernetes?
+
+EKS is AWS's managed Kubernetes service, where AWS manages the control plane. In a self-managed cluster, the team is responsible for managing the control plane and other cluster components.
+
+### Q10. What happens if one of three Deployment Pods crashes?
+
+The ReplicaSet controller detects that the actual number of Pods is lower than the desired number and attempts to create a replacement Pod.
+
+---
+
+## 12. Practical Knowledge Check
+
+Try answering these questions yourself:
+
+1. What is Kubernetes, and why do we need it?
+2. What is the difference between a container and a virtual machine?
+3. What is container orchestration?
+4. What is the difference between Docker and Kubernetes?
+5. What happens when a Pod crashes?
+6. What is the difference between desired state and current state?
+7. What is the purpose of a Deployment?
+8. What is the difference between EKS, AKS, and GKE?
+9. What is the role of Prometheus and Grafana?
+10. Explain the Kubernetes deployment workflow using a simple diagram.
+
+---
+
+**Next Module:** Module 02 – Kubernetes Architecture Deep Dive
+
+In the next module, we will understand the Control Plane, Worker Nodes, API Server, Scheduler, Controller Manager, etcd, Kubelet, Kube-proxy, and Container Runtime.
