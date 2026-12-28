@@ -155,7 +155,7 @@ spec:
 ```
 
 #### Option C: Use Ingress (recommended for HTTP/HTTPS)
-See [ingress-issues.md](./ingress-issues.md) for full examples.
+See [10-ingress-issues.md](./10-ingress-issues.md) for full examples.
 
 #### Option D: Quick debugging with port-forward
 ```bash

@@ -29,6 +29,43 @@
 
 ---
 
+## 🛠️ Troubleshooting Guide
+
+See the [Troubleshooting Master Index](./troubleshooting/notes.md) for the quick troubleshooting flowchart and overview.
+
+| #  | Topic | File |
+|----|-------|------|
+| 01 | Pod Issues | [01-pod-issues.md](./troubleshooting/01-pod-issues.md) |
+| 02 | Service & Networking | [02-service-networking.md](./troubleshooting/02-service-networking.md) |
+| 03 | Storage & Volumes | [03-storage-volumes.md](./troubleshooting/03-storage-volumes.md) |
+| 04 | Node Issues | [04-node-issues.md](./troubleshooting/04-node-issues.md) |
+| 05 | Deployment & Scaling | [05-deployment-scaling.md](./troubleshooting/05-deployment-scaling.md) |
+| 06 | RBAC & Security | [06-rbac-security.md](./troubleshooting/06-rbac-security.md) |
+| 07 | DNS Issues | [07-dns-issues.md](./troubleshooting/07-dns-issues.md) |
+| 08 | Cluster-Level Issues | [08-cluster-issues.md](./troubleshooting/08-cluster-issues.md) |
+| 09 | Helm Issues | [09-helm-issues.md](./troubleshooting/09-helm-issues.md) |
+| 10 | Ingress Issues | [10-ingress-issues.md](./troubleshooting/10-ingress-issues.md) |
+| 11 | Logging & Monitoring | [11-logging-monitoring.md](./troubleshooting/11-logging-monitoring.md) |
+| 12 | Debugging Commands | [12-debugging-commands.md](./troubleshooting/12-debugging-commands.md) |
+
+---
+
+## 💬 Interview Questions & Answers (Easy Language)
+
+See the [Interview Q&A Index](./interview/README.md) for quick interview tips and all 142 easy-to-remember questions & answers.
+
+| #  | Topic | File |
+|----|-------|------|
+| 01 | Basics & Architecture | [01-basics-and-architecture.md](./interview/01-basics-and-architecture.md) |
+| 02 | Pods & Workloads | [02-pods-and-workloads.md](./interview/02-pods-and-workloads.md) |
+| 03 | Services, Networking & Ingress | [03-services-networking-ingress.md](./interview/03-services-networking-ingress.md) |
+| 04 | Storage, ConfigMaps & Secrets | [04-storage-config-secrets.md](./interview/04-storage-config-secrets.md) |
+| 05 | Scheduling, Resources & Scaling | [05-scheduling-resources-scaling.md](./interview/05-scheduling-resources-scaling.md) |
+| 06 | Security, RBAC, Helm & CI/CD | [06-security-rbac-helm-cicd.md](./interview/06-security-rbac-helm-cicd.md) |
+| 07 | Troubleshooting & Scenarios | [07-troubleshooting-and-scenarios.md](./interview/07-troubleshooting-and-scenarios.md) |
+
+---
+
 ## 🎯 Who Is This For?
 
 - **DevOps Engineers** looking to master Kubernetes
