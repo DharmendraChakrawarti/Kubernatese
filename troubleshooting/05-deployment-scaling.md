@@ -20,7 +20,7 @@ kubectl get rs
 ```
 
 ### Cause
-- New pods are in `CrashLoopBackOff` or `ImagePullBackOff` (see [pod-issues.md](./pod-issues.md)).
+- New pods are in `CrashLoopBackOff` or `ImagePullBackOff` (see [01-pod-issues.md](./01-pod-issues.md)).
 - Insufficient resources for the new pods while old pods are still running.
 - PodDisruptionBudget (PDB) prevents old pods from being terminated.
 - New pods fail readiness probe — Deployment waits for them to become `Ready`.
@@ -307,7 +307,7 @@ kubectl describe pod my-app-def456
 
 ### Resolution
 - If `Pending` due to resources → scale cluster or reduce requests (see § 5.1).
-- If `CrashLoopBackOff` → fix the app (see [pod-issues.md](./pod-issues.md) § 1.1).
+- If `CrashLoopBackOff` → fix the app (see [01-pod-issues.md](./01-pod-issues.md) § 1.1).
 - If anti-affinity prevents scheduling → adjust affinity rules:
 
 ```yaml
